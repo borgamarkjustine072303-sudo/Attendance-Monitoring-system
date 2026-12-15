@@ -124,4 +124,12 @@ async function stopCamera(){try{if(scanner&&scanner.isScanning){await scanner.st
 $('startScan').onclick=startCamera;$('stopScan').onclick=stopCamera;$('cameraSelect').onchange=async()=>{if(scanner&&scanner.isScanning){await stopCamera();await startCamera()}};
 async function loadUsers(){if(!['admin','superadmin'].includes(currentRole)){$('usersList').textContent='Admin access required.';return}const s=await getDocs(collection(db,'users'));$('usersList').innerHTML=s.docs.map(d=>`<div class="border-bottom py-2"><b>${esc(d.data().email||d.id)}</b> <span class="badge text-bg-secondary">${esc(d.data().role||'staff')}</span></div>`).join('')||'No users.'}
 async function loadSettings(){const s=await getDoc(doc(db,'settings','organization'));if(s.exists()){$('orgName').value=s.data().name||'';$('timezone').value=s.data().timezone||'Asia/Manila';pmStart=s.data().pmStart||'13:00';amLate=s.data().amLate||'08:00';pmLate=s.data().pmLate||'13:00';$('pmStart').value=pmStart;$('amLate').value=amLate;$('pmLate').value=pmLate;breakHours=s.data().breakHours??1;$('breakHours').value=breakHours}}$('settingsForm').onsubmit=async e=>{e.preventDefault();pmStart=$('pmStart').value||'13:00';amLate=$('amLate').value||'08:00';pmLate=$('pmLate').value||'13:00';const bh=parseFloat($('breakHours').value);breakHours=isNaN(bh)||bh<0?1:bh;await setDoc(doc(db,'settings','organization'),{name:$('orgName').value.trim(),timezone:$('timezone').value.trim(),pmStart,amLate,pmLate,breakHours,updatedAt:serverTimestamp()},{merge:true});alert('Settings saved.')};
+// Allow letters and spaces only for Name and Department
+document.addEventListener("input", function (e) {
+    if (
+        e.target.matches('input[name="name"], input[name="department"]')
+    ) {
+        e.target.value = e.target.value.replace(/[0-9]/g, '');
+    }
+});
 </script></body></html>
